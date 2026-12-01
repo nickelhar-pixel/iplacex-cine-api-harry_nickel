@@ -25,7 +25,6 @@ export const handleInsertActorRequest = async (req, res) => {
             });
         }
 
-        // Buscar la película por su nombre
         const pelicula = await db.collection(peliculaCollection)
             .findOne({ nombre: nombrePelicula });
 
@@ -35,7 +34,6 @@ export const handleInsertActorRequest = async (req, res) => {
             });
         }
 
-        // Registrar el actor guardando el ID de la película
         const resultado = await db.collection(actorCollection).insertOne({
             idPelicula: pelicula._id.toString(),
             nombre,
@@ -70,7 +68,8 @@ export const handleGetActoresRequest = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            mensaje: "Error al obtener actores"
+            mensaje: "Error al obtener actores",
+            error: error.message
         });
     }
 };
@@ -99,7 +98,8 @@ export const handleGetActorByIdRequest = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            mensaje: "Error al obtener actor"
+            mensaje: "Error al obtener actor",
+            error: error.message
         });
     }
 };
@@ -117,7 +117,90 @@ export const handleGetActoresByPeliculaIdRequest = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({
-            mensaje: "Error al buscar actores"
+            mensaje: "Error al buscar actores",
+            error: error.message
+        });
+    }
+};
+
+// Actualizar película asociada al actor
+export const handleUpdateActorRequest = async (req, res) => {
+    try {
+        const db = getDB();
+
+        const { id } = req.params;
+        const { idPelicula } = req.body;
+
+        if (!ObjectId.isValid(id) || !ObjectId.isValid(idPelicula)) {
+            return res.status(400).json({
+                mensaje: "ID no válido"
+            });
+        }
+
+        const pelicula = await db.collection(peliculaCollection)
+            .findOne({ _id: new ObjectId(idPelicula) });
+
+        if (!pelicula) {
+            return res.status(404).json({
+                mensaje: "Película no encontrada"
+            });
+        }
+
+        const resultado = await db.collection(actorCollection).updateOne(
+            { _id: new ObjectId(id) },
+            {
+                $set: {
+                    idPelicula: pelicula._id.toString()
+                }
+            }
+        );
+
+        if (resultado.matchedCount === 0) {
+            return res.status(404).json({
+                mensaje: "Actor no encontrado"
+            });
+        }
+
+        res.status(200).json({
+            mensaje: "Actor actualizado correctamente"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            mensaje: "Error al actualizar actor",
+            error: error.message
+        });
+    }
+};
+
+// Eliminar actor
+export const handleDeleteActorRequest = async (req, res) => {
+    try {
+        const db = getDB();
+
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                mensaje: "ID de actor no válido"
+            });
+        }
+
+        const resultado = await db.collection(actorCollection)
+            .deleteOne({ _id: new ObjectId(req.params.id) });
+
+        if (resultado.deletedCount === 0) {
+            return res.status(404).json({
+                mensaje: "Actor no encontrado"
+            });
+        }
+
+        res.status(200).json({
+            mensaje: "Actor eliminado correctamente"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            mensaje: "Error al eliminar actor",
+            error: error.message
         });
     }
 };
