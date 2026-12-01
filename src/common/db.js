@@ -1,9 +1,7 @@
 
 
-import { setServers } from "node:dns";
 import { MongoClient } from "mongodb";
 import dotenv from "dotenv";
-setServers(["1.1.1.1", "8.8.8.8"]);
 
 dotenv.config();
 
@@ -36,3 +34,4 @@ export const getDB = () => {
 
   return database;
 };
+
